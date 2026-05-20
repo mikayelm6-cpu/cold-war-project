@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cold War Interactive Project</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: #0b1020;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #4da3ff;
+        border-radius: 20px;
+      }
+
+      /* PARTICLES */
+      #particles {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: -1;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        animation: float 12s linear infinite;
+      }
+
+      @keyframes float {
+        from {
+          transform: translateY(100vh);
+          opacity: 0;
+        }
+
+        10% {
+          opacity: 1;
+        }
+
+        to {
+          transform: translateY(-120vh);
+          opacity: 0;
+        }
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        padding: 18px;
+        z-index: 1000;
+        transition: 0.4s;
+      }
+
+      nav.scrolled {
+        background: rgba(0, 0, 0, 0.95);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+      }
+
+      nav ul {
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        list-style: none;
+        flex-wrap: wrap;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        font-weight: bold;
+        position: relative;
+        transition: 0.3s;
+      }
+
+      nav a::after {
+        content: "";
+        position: absolute;
+        width: 0%;
+        height: 3px;
+        left: 0;
+        bottom: -6px;
+        background: #4da3ff;
+        transition: 0.3s;
+      }
+
+      nav a:hover::after {
+        width: 100%;
+      }
+
+      nav a:hover {
+        color: #4da3ff;
+      }
+
+      /* HERO */
+      .hero {
+        height: 100vh;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.8)),
+          url("https://images.unsplash.com/photo-1521295121783-8a321d551ad2?q=80&w=1400&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+        position: relative;
+      }
+
+      .hero-content {
+        animation: fadeIn 2s ease;
+        max-width: 1000px;
+      }
+
+      .hero-content h1 {
+        font-size: 85px;
+        margin-bottom: 20px;
+        letter-spacing: 5px;
+        text-shadow: 0 0 20px rgba(77, 163, 255, 0.6);
+      }
+
+      .typing {
+        border-right: 3px solid #4da3ff;
+        overflow: hidden;
+        animation: blink 0.7s infinite;
+        display: inline-block;
+        max-width: 100%;
+      }
+
+      @keyframes blink {
+        50% {
+          border-color: transparent;
+        }
+      }
+
+      .hero-content p {
+        max-width: 800px;
+        margin: auto;
+        font-size: 22px;
+        line-height: 1.8;
+        color: #d7d7d7;
+      }
+
+      .hero-buttons {
+        margin-top: 35px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .hero button {
+        padding: 15px 35px;
+        font-size: 18px;
+        border: none;
+        background: #4da3ff;
+        color: white;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: bold;
+      }
+
+      .hero button:hover {
+        transform: translateY(-5px) scale(1.05);
+        background: #1f7ae0;
+        box-shadow: 0 10px 25px rgba(77, 163, 255, 0.4);
+      }
+
+      /* GENERAL */
+      section {
+        padding: 110px 10%;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 50px;
+        margin-bottom: 60px;
+        position: relative;
+      }
+
+      .section-title::after {
+        content: "";
+        width: 120px;
+        height: 5px;
+        background: #4da3ff;
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 10px;
+      }
+
+      /* ABOUT */
+      .about-box {
+        background: #151d35;
+        padding: 40px;
+        border-radius: 25px;
+        line-height: 2;
+        font-size: 20px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      }
+
+      /* TOPICS */
+      .card-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 30px;
+      }
+
+      .card {
+        background: linear-gradient(145deg, #151d35, #1b2747);
+        padding: 30px;
+        border-radius: 20px;
+        transition: 0.5s;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        width: 150%;
+        height: 150%;
+        background: rgba(77, 163, 255, 0.08);
+        transform: rotate(25deg);
+        top: -100%;
+        left: -100%;
+        transition: 0.6s;
+      }
+
+      .card:hover::before {
+        top: -30%;
+        left: -20%;
+      }
+
+      .card:hover {
+        transform: translateY(-12px) scale(1.03);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      }
+
+      .card i {
+        font-size: 45px;
+        margin-bottom: 20px;
+        color: #4da3ff;
+      }
+
+      .card h3 {
+        margin-bottom: 15px;
+        font-size: 28px;
+      }
+
+      .hidden-text {
+        max-height: 0;
+        overflow: hidden;
+        transition: 0.5s;
+        color: #d8d8d8;
+        line-height: 1.8;
+      }
+
+      .card.active .hidden-text {
+        max-height: 300px;
+        margin-top: 15px;
+      }
+
+      /* TIMELINE */
+      .timeline {
+        position: relative;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        width: 5px;
+        background: #4da3ff;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-50%);
+      }
+
+      .timeline-item {
+        width: 50%;
+        padding: 20px 50px;
+        position: relative;
+        opacity: 0;
+        transform: translateY(50px);
+        transition: 1s;
+      }
+
+      .timeline-item.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .timeline-item:nth-child(odd) {
+        left: 0;
+        text-align: right;
+      }
+
+      .timeline-item:nth-child(even) {
+        left: 50%;
+      }
+
+      .timeline-content {
+        background: #151d35;
+        padding: 25px;
+        border-radius: 20px;
+        transition: 0.3s;
+      }
+
+      .timeline-content:hover {
+        transform: scale(1.03);
+      }
+
+      .timeline-content h3 {
+        color: #4da3ff;
+        margin-bottom: 10px;
+      }
+
+      /* STATS */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+      }
+
+      .stat-box {
+        background: #151d35;
+        padding: 40px;
+        text-align: center;
+        border-radius: 20px;
+        transition: 0.4s;
+      }
+
+      .stat-box:hover {
+        transform: translateY(-10px);
+      }
+
+      .stat-box h2 {
+        font-size: 55px;
+        color: #4da3ff;
+      }
+
+      .stat-box p {
+        margin-top: 10px;
+        font-size: 18px;
+      }
+
+      /* QUIZ */
+      .quiz-box {
+        background: #151d35;
+        padding: 45px;
+        border-radius: 25px;
+        text-align: center;
+        max-width: 750px;
+        margin: auto;
+      }
+
+      .quiz-box h3 {
+        margin-bottom: 30px;
+        font-size: 28px;
+      }
+
+      .quiz-box button {
+        margin: 10px;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 12px;
+        background: #4da3ff;
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 17px;
+      }
+
+      .quiz-box button:hover {
+        transform: scale(1.05);
+      }
+
+      #quiz-result {
+        margin-top: 25px;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      /* BACK TO TOP */
+      #topBtn {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 55px;
+        height: 55px;
+        border: none;
+        border-radius: 50%;
+        background: #4da3ff;
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        display: none;
+        z-index: 1000;
+        transition: 0.3s;
+      }
+
+      #topBtn:hover {
+        transform: scale(1.1);
+      }
+
+      /* FOOTER */
+      footer {
+        text-align: center;
+        padding: 40px;
+        background: #050912;
+        margin-top: 70px;
+      }
+
+      footer p {
+        color: #bbb;
+      }
+
+      /* ANIMATIONS */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* MOBILE */
+      @media (max-width: 900px) {
+        .hero-content h1 {
+          font-size: 50px;
+        }
+
+        .hero-content p {
+          font-size: 18px;
+        }
+
+        .timeline::before {
+          left: 20px;
+        }
+
+        .timeline-item {
+          width: 100%;
+          left: 0 !important;
+          text-align: left !important;
+          padding-left: 70px;
+          margin-bottom: 30px;
+        }
+
+        .section-title {
+          font-size: 38px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- PARTICLES -->
+    <div id="particles"></div>
+
+    <!-- NAV -->
+    <nav id="navbar">
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#topics">Topics</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+        <li><a href="#stats">Stats</a></li>
+        <li><a href="#quiz">Quiz</a></li>
+      </ul>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-content">
+        <h1>THE COLD WAR</h1>
+
+        <p class="typing">
+          An intense global rivalry between the United States and the Soviet
+          Union that shaped politics, technology, military power, and life in
+          Europe from 1945 to 1991.
+        </p>
+
+        <div class="hero-buttons">
+          <button onclick="scrollToSection()">Explore History</button>
+
+          <button onclick="playSound()">Air Raid Siren</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <h2 class="section-title">What Was the Cold War?</h2>
+
+      <div class="about-box">
+        <p>
+          The Cold War was a period of political tension and competition between
+          capitalist Western nations led by the United States and communist
+          Eastern nations led by the Soviet Union. Although the two superpowers
+          never fought directly in a major war, they competed through nuclear
+          weapons, proxy wars, espionage, propaganda, and the space race.
+        </p>
+      </div>
+    </section>
+
+    <!-- TOPICS -->
+    <section id="topics">
+      <h2 class="section-title">Major Cold War Topics</h2>
+
+      <div class="card-container">
+        <div class="card">
+          <i class="fa-solid fa-building"></i>
+          <h3>Berlin Wall</h3>
+          <p>The wall dividing East and West Berlin.</p>
+
+          <div class="hidden-text">
+            <p>
+              Built in 1961, the Berlin Wall symbolized the division between
+              communism and democracy. It became one of the most powerful
+              symbols of the Cold War.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <i class="fa-solid fa-shield"></i>
+          <h3>Iron Curtain</h3>
+          <p>The division between Eastern and Western Europe.</p>
+
+          <div class="hidden-text">
+            <p>
+              Winston Churchill used the term "Iron Curtain" to describe the
+              separation between communist Eastern Europe and democratic Western
+              Europe after World War II.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <i class="fa-solid fa-jet-fighter"></i>
+          <h3>NATO vs Warsaw Pact</h3>
+          <p>Military alliances of the Cold War.</p>
+
+          <div class="hidden-text">
+            <p>
+              NATO was led by the United States while the Warsaw Pact was led by
+              the Soviet Union. These alliances increased tensions throughout
+              Europe.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <i class="fa-solid fa-rocket"></i>
+          <h3>Space Race</h3>
+          <p>Competition for technological dominance.</p>
+
+          <div class="hidden-text">
+            <p>
+              The United States and Soviet Union competed to achieve major
+              milestones in space exploration, including landing on the Moon.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline">
+      <h2 class="section-title">Cold War Timeline</h2>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1947</h3>
+            <p>The Marshall Plan begins.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1949</h3>
+            <p>NATO is formed.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1961</h3>
+            <p>The Berlin Wall is constructed.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1962</h3>
+            <p>The Cuban Missile Crisis nearly causes nuclear war.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1969</h3>
+            <p>The United States lands on the Moon.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-content">
+            <h3>1989</h3>
+            <p>The Berlin Wall falls.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="stats">
+      <h2 class="section-title">Cold War Facts</h2>
+
+      <div class="stats">
+        <div class="stat-box">
+          <h2 class="counter" data-target="46">0</h2>
+          <p>Years of Cold War Tension</p>
+        </div>
+
+        <div class="stat-box">
+          <h2 class="counter" data-target="2">0</h2>
+          <p>Global Superpowers</p>
+        </div>
+
+        <div class="stat-box">
+          <h2 class="counter" data-target="10000">0</h2>
+          <p>Nuclear Weapons Built</p>
+        </div>
+
+        <div class="stat-box">
+          <h2 class="counter" data-target="1">0</h2>
+          <p>Moon Landing Victory</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz">
+      <h2 class="section-title">Cold War Quiz</h2>
+
+      <div class="quiz-box">
+        <h3>Which event symbolized the end of the Cold War in Europe?</h3>
+
+        <button onclick="checkAnswer('wrong')">Cuban Missile Crisis</button>
+
+        <button onclick="checkAnswer('correct')">
+          Fall of the Berlin Wall
+        </button>
+
+        <button onclick="checkAnswer('wrong')">Space Race</button>
+
+        <div id="quiz-result"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>AP European History Project | Interactive Cold War Website</p>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button id="topBtn" onclick="scrollTopPage()">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- AUDIO -->
+    <audio id="airRaidSiren" preload="auto">
+      <source src="lazychillzone-air-raid-siren-225303.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script>
+      // SMOOTH SCROLL
+      function scrollToSection() {
+        document.getElementById("about").scrollIntoView({
+          behavior: "smooth",
+        });
+      }
+
+      // CARDS
+      const cards = document.querySelectorAll(".card");
+
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          card.classList.toggle("active");
+        });
+      });
+
+      // QUIZ
+      function checkAnswer(answer) {
+        const result = document.getElementById("quiz-result");
+
+        if (answer === "correct") {
+          result.innerHTML =
+            "✅ Correct! The fall of the Berlin Wall in 1989 symbolized the collapse of communist control in Eastern Europe.";
+
+          result.style.color = "#6bff8d";
+        } else {
+          result.innerHTML = "❌ Incorrect. Try again!";
+          result.style.color = "#ff7070";
+        }
+      }
+
+      // NAVBAR EFFECT
+      const navbar = document.getElementById("navbar");
+
+      window.addEventListener("scroll", () => {
+        navbar.classList.toggle("scrolled", window.scrollY > 50);
+      });
+
+      // TIMELINE ANIMATION
+      const timelineItems = document.querySelectorAll(".timeline-item");
+
+      function revealTimeline() {
+        timelineItems.forEach((item) => {
+          const position = item.getBoundingClientRect().top;
+
+          if (position < window.innerHeight - 100) {
+            item.classList.add("show");
+          }
+        });
+      }
+
+      window.addEventListener("scroll", revealTimeline);
+
+      // COUNTERS
+      const counters = document.querySelectorAll(".counter");
+
+      const speed = 200;
+
+      function animateCounters() {
+        counters.forEach((counter) => {
+          const updateCount = () => {
+            const target = +counter.getAttribute("data-target");
+            const count = +counter.innerText;
+
+            const increment = target / speed;
+
+            if (count < target) {
+              counter.innerText = Math.ceil(count + increment);
+
+              setTimeout(updateCount, 15);
+            } else {
+              counter.innerText = target;
+            }
+          };
+
+          updateCount();
+        });
+      }
+
+      animateCounters();
+
+      // TOP BUTTON
+      const topBtn = document.getElementById("topBtn");
+
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 500) {
+          topBtn.style.display = "block";
+        } else {
+          topBtn.style.display = "none";
+        }
+      });
+
+      function scrollTopPage() {
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+
+      // PARTICLES
+      const particlesContainer = document.getElementById("particles");
+
+      for (let i = 0; i < 80; i++) {
+        const particle = document.createElement("div");
+
+        particle.classList.add("particle");
+
+        particle.style.left = Math.random() * 100 + "vw";
+
+        particle.style.animationDuration = Math.random() * 10 + 5 + "s";
+
+        particle.style.opacity = Math.random();
+
+        particle.style.width = particle.style.height =
+          Math.random() * 5 + 2 + "px";
+
+        particlesContainer.appendChild(particle);
+      }
+
+      function playSound() {
+        const sound = document.getElementById("airRaidSiren");
+        sound.pause();
+        sound.currentTime = 0;
+        sound
+          .play()
+          .then(() => {
+            console.log("Sound playing");
+          })
+          .catch((error) => {
+            console.log("Audio failed:", error);
+          });
+      }
+    </script>
+  </body>
+</html>
